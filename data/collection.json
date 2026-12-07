@@ -602,6 +602,30 @@
       "boxartRatio": 1.369
     },
     {
+      "id": "nintendo-wii-cold-stone-creamery-scoop-it-up",
+      "title": "Cold Stone Creamery: Scoop It Up",
+      "platform": "Nintendo Wii",
+      "year": 2010,
+      "cover": "assets/covers/nintendo-wii-cold-stone-creamery-scoop-it-up.jpg",
+      "description": "Now you can indulge in your ice cream dreams in Cold Stone Creamery: Scoop it Up! Players jump behind the counter to make Custom Creations by choosing from 25 different ice cream flavors and a slew of yummy mix-ins for the \"Ultimate Ice Cream Expereience.\" Travel the world, bringing new customers delicious and endless combinations. And when you're not serving ice cream lovers, play a variety of mouth-watering mini-games!",
+      "genres": [
+        "Simulator"
+      ],
+      "developer": null,
+      "publisher": null,
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": null,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 51013,
+      "wikidataId": null
+    },
+    {
       "id": "nintendo-64-command-and-conquer",
       "title": "Command & Conquer",
       "platform": "Nintendo 64",
