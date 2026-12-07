@@ -291,8 +291,8 @@ function renderCount() {
             text: 'Or add one from the terminal with  npm run add "Some Game"' }),
         ]
       : [
-          h('strong', { text: 'Nothing matches that.' }),
-          h('span', { text: 'Try a different search, or clear the filters.' }),
+          h('strong', { text: 'No signal' }),
+          h('span', { text: 'Nothing matches that. Try a different search, or clear the filters.' }),
         ]));
   }
 }

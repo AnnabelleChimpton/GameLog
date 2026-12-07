@@ -1,0 +1,1654 @@
+/* ==========================================================================
+   Cartridge label: the viewer's look
+   Printed labels on moulded plastic. Squared corners, short hard shadows, an
+   accent stripe where a cartridge would carry its label, and a mono face for
+   counts. Covers are left alone: this dresses the chrome around them.
+
+   Everything is scoped to .gl-viewer (the body of index.html), so the manager,
+   which shares styles.css, keeps the plain look.
+
+   Tokens first. Three blocks, matching styles.css: light, dark (explicit or
+   auto), and auto falling back to light.
+   ========================================================================== */
+
+.gl-viewer {
+  /* Plastic. */
+  --bg: #e9e6e0;
+  --surface: #fbfaf7;
+  --surface-sunk: #dedad2;
+  --border: rgba(24, 22, 20, 0.16);
+  --border-strong: rgba(24, 22, 20, 0.3);
+  --text-faint: #66625c;   /* 4.9:1 on --bg, AA for small text */
+
+  /* Moulding: a lit top edge and a darker bottom edge, in place of blur. */
+  --edge-hi: rgba(255, 255, 255, 0.75);
+  --edge-lo: #b4aea3;
+  --mould: inset 0 1px 0 var(--edge-hi);
+  --shadow-hard: 0 2px 0 var(--edge-lo);
+  --shadow-hard-lg: 0 4px 0 var(--edge-lo);
+
+  /* The label stripe. Always a fill with --accent-ink on it, never text:
+     a light accent does not clear contrast as a text colour. */
+  --accent-deep: color-mix(in oklab, var(--accent) 66%, #2a1706);
+  --shadow-accent: 0 2px 0 var(--accent-deep);
+  --stripe: 4px;
+
+  /* Grip ridges, for edges of the masthead and the dialog. */
+  --ridge: repeating-linear-gradient(
+    to bottom, var(--border-strong) 0 1px, transparent 1px 4px);
+
+  /* Shape. */
+  --radius-tile: 6px;
+  --radius-ui: 4px;
+  --radius-pill: 4px;
+  --radius-label: 3px;
+
+  /* Type. Headings are a heavy sans rather than the serif; --font-label is for
+     counts, codes and small caps labels only, never for sentences. */
+  --font-display: "Arial Narrow", "Helvetica Neue", "Segoe UI", Roboto,
+                  ui-sans-serif, system-ui, sans-serif;
+  --font-label: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+                "Liberation Mono", monospace;
+
+  /* Short and a little mechanical, for chrome only. */
+  --snap: 90ms;
+
+  --shadow-tile: 0 1px 0 var(--edge-lo), 0 5px 12px rgba(24, 22, 20, 0.1);
+  --shadow-lift: 0 2px 0 var(--edge-lo), 0 14px 28px rgba(24, 22, 20, 0.18);
+}
+
+:root[data-theme="dark"] .gl-viewer,
+:root[data-theme="auto"] .gl-viewer {
+  --bg: #17181c;
+  --surface: #212329;
+  --surface-sunk: #111216;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --text-faint: #8d8984;   /* 5.1:1 on --bg, AA for small text */
+
+  --edge-hi: rgba(255, 255, 255, 0.07);
+  --edge-lo: #08090b;
+  --accent-deep: color-mix(in oklab, var(--accent) 58%, #120a02);
+
+  --shadow-tile: 0 1px 0 var(--edge-lo), 0 8px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 2px 0 var(--edge-lo), 0 18px 36px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] .gl-viewer {
+    --bg: #e9e6e0;
+    --surface: #fbfaf7;
+    --surface-sunk: #dedad2;
+    --border: rgba(24, 22, 20, 0.16);
+    --border-strong: rgba(24, 22, 20, 0.3);
+    --text-faint: #66625c;
+
+    --edge-hi: rgba(255, 255, 255, 0.75);
+    --edge-lo: #b4aea3;
+    --accent-deep: color-mix(in oklab, var(--accent) 66%, #2a1706);
+
+    --shadow-tile: 0 1px 0 var(--edge-lo), 0 5px 12px rgba(24, 22, 20, 0.1);
+    --shadow-lift: 0 2px 0 var(--edge-lo), 0 14px 28px rgba(24, 22, 20, 0.18);
+  }
+}
+
+/* ==========================================================================
+   Cartridge label: chrome
+   The page around the covers: background, hero, masthead, controls, chips,
+   the empty state, the colophon and the phone sheet. Tokens come from
+   cart-tokens.css; anything only this file needs is prefixed --chrome-.
+   ========================================================================== */
+
+.gl-viewer {
+  /* Focus has to clear 3:1 on any surface and with any owner accent, so it
+     leans on the text colour and only takes a tint from the accent. */
+  --chrome-focus: color-mix(in oklab, var(--accent) 30%, var(--text));
+  /* Link underlines. Decoration only, never the text colour itself. */
+  --chrome-underline: var(--accent-deep);
+  --chrome-dots: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+:root[data-theme="dark"] .gl-viewer,
+:root[data-theme="auto"] .gl-viewer {
+  /* accent-deep sinks into a dark page; the plain accent reads there. */
+  --chrome-underline: var(--accent);
+  --chrome-dots: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] .gl-viewer {
+    --chrome-underline: var(--accent-deep);
+    --chrome-dots: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+}
+
+/* --- Page ----------------------------------------------------------------- */
+
+/* A halftone field behind the hero, in place of the glow. Absolute rather
+   than fixed so it scrolls away with the hero instead of sitting behind the
+   covers, and masked so it fades out before the shelf starts. */
+.gl-viewer::before {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 460px;
+  background: radial-gradient(circle, var(--chrome-dots) 1.3px, transparent 1.8px) 0 0 / 9px 9px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
+}
+
+.gl-viewer :focus-visible {
+  outline: 2px solid var(--chrome-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-label);
+}
+
+/* --- Hero: the label panel ------------------------------------------------ */
+
+.gl-viewer .hero__inner {
+  width: fit-content;
+  max-width: 100%;
+  padding: clamp(16px, 2.4vw, 24px) clamp(16px, 2.6vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  /* The stripe a cartridge label carries across its top, with a printed
+     rule under it so it reads as ink rather than as a coloured border. */
+  border-top: var(--stripe) solid var(--accent);
+  border-radius: var(--radius-ui);
+  box-shadow:
+    inset 0 1px 0 var(--accent-deep),
+    inset 0 2px 0 var(--edge-hi),
+    var(--shadow-hard-lg);
+}
+
+.gl-viewer .hero__photo {
+  border-radius: var(--radius-ui);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong), 0 3px 0 1px var(--edge-lo);
+}
+
+.gl-viewer .hero__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: condensed;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+
+/* A readout, not a sentence: printed into a sunk window on the label. */
+.gl-viewer .hero__facts {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 3px 8px;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  background: var(--surface-sunk);
+  border-radius: var(--radius-label);
+  box-shadow: inset 0 1px 0 var(--border-strong);
+}
+
+.gl-viewer .hero__para a {
+  color: var(--text);
+  text-decoration-color: var(--chrome-underline);
+  text-decoration-thickness: 2px;
+}
+
+.gl-viewer .hero__more {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--chrome-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.gl-viewer .hero__more:hover { color: var(--text); }
+
+.gl-viewer .hero__links { gap: 8px; }
+
+.gl-viewer .plink {
+  padding: 6px 11px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+  box-shadow: var(--mould), var(--shadow-hard);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.gl-viewer .plink:hover { background: var(--surface); }
+
+/* --- Masthead ------------------------------------------------------------- */
+
+/* Nearly opaque: the covers scrolling under it were showing through the
+   blur as coloured smears, which fights a printed-label look. */
+.gl-viewer .masthead {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 1px 0 var(--edge-hi);
+}
+
+/* Grip ridges in the left gutter, where a thumb would hold a cartridge. */
+.gl-viewer .masthead::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(max(0px, (100% - var(--max-width)) / 2) + var(--page-pad) / 2 - 3px);
+  width: 6px;
+  background: var(--ridge);
+  pointer-events: none;
+}
+
+.gl-viewer .views {
+  gap: 3px;
+  padding: 3px 3px 5px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ui);
+  box-shadow: inset 0 1px 0 var(--border);
+}
+
+/* The cursor on the current tab costs the same 14px it takes from the left
+   padding, so switching tabs does not shuffle the row sideways. */
+.gl-viewer .viewtab {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-label);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-stretch: condensed;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.gl-viewer .viewtab:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.gl-viewer .viewtab[aria-current="true"] {
+  padding-left: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--shadow-accent);
+}
+.gl-viewer .viewtab[aria-current="true"]::before {
+  content: "\25B6";
+  content: "\25B6" / "";
+  display: inline-block;
+  width: 7px;
+  margin-right: 3px;
+  font-size: 0.6em;
+  vertical-align: 0.15em;
+}
+
+/* --- Moulded controls ----------------------------------------------------- */
+
+.gl-viewer .search__input,
+.gl-viewer .select select,
+.gl-viewer .icon-button,
+.gl-viewer .pillbutton {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+
+/* A text field is somewhere you type, not something you press, so it keeps
+   its moulding on click and only changes for focus. */
+.gl-viewer .search__input:focus {
+  border-color: var(--chrome-focus);
+  background: var(--surface);
+  box-shadow: var(--mould), 0 0 0 1px var(--chrome-focus);
+}
+/* The two-pixel border-and-ring above already is the focus mark. */
+.gl-viewer .search__input:focus-visible { outline: none; }
+.gl-viewer .search__input::placeholder { color: var(--text-faint); }
+
+.gl-viewer .search__hint {
+  font-family: var(--font-label);
+  background: var(--surface-sunk);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-label);
+}
+
+.gl-viewer .select select:hover,
+.gl-viewer .icon-button:hover,
+.gl-viewer .pillbutton:hover:not(:disabled) { border-color: var(--text-faint); }
+.gl-viewer .icon-button:hover { background: var(--surface); }
+
+/* Pressed: the hard edge is the travel. */
+.gl-viewer .icon-button:active,
+.gl-viewer .pillbutton:active:not(:disabled),
+.gl-viewer .plink:active {
+  transform: translateY(2px);
+  box-shadow: var(--mould);
+}
+/* The chevron belongs to the label around the select, so the pair moves. */
+.gl-viewer .select:has(select:active) { transform: translateY(2px); }
+.gl-viewer .select select:active { box-shadow: var(--mould); }
+
+/* A latched toggle stays down. The fill is restated because the moulding
+   above would otherwise paint over the base inverted state. */
+.gl-viewer .pillbutton[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.gl-viewer .pillbutton {
+  font-weight: 600;
+}
+
+/* Surprise me wears a label stripe rather than a full fill, so it does not
+   compete with the current tab for the one accent block in the bar. */
+.gl-viewer .pillbutton--accent {
+  box-shadow: inset var(--stripe) 0 0 var(--accent), var(--mould), var(--shadow-hard);
+}
+.gl-viewer .pillbutton--accent:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: var(--accent-ink);
+}
+.gl-viewer .pillbutton--accent:active:not(:disabled) {
+  box-shadow: inset var(--stripe) 0 0 var(--accent), var(--mould);
+}
+
+.gl-viewer .tools__dot {
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px var(--accent-deep);
+}
+
+/* --- Platform chips ------------------------------------------------------- */
+
+.gl-viewer .chip {
+  position: relative;
+  overflow: hidden;
+  padding: 5px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+  box-shadow: var(--mould), 0 1px 0 var(--edge-lo);
+  font-weight: 600;
+}
+.gl-viewer .chip:has(.chip__dot) { padding-left: calc(10px + var(--stripe)); }
+
+/* The platform's colour as the end-label of a cartridge, not a dot. */
+.gl-viewer .chip__dot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--stripe);
+  height: auto;
+  border-radius: 0;
+}
+
+.gl-viewer .chip__count {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+/* Inverted rather than filled with the platform colour, which would leave
+   the label's contrast to whatever colour the platform happens to be. */
+.gl-viewer .chip[aria-selected="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* The star sits on its own accent label: on its own the accent is too pale
+   to be a text colour. */
+.gl-viewer .chip__wish {
+  display: inline-block;
+  padding: 1px 3px;
+  font-size: 0.72em;
+  line-height: 1.2;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 2px;
+}
+.gl-viewer .chip[aria-selected="true"] .chip__wish { color: var(--accent-ink); }
+
+/* --- Empty state: no signal ----------------------------------------------- */
+
+.gl-viewer .empty {
+  width: fit-content;
+  max-width: min(100%, 30rem);
+  margin: 56px auto;
+  padding: 18px 26px 20px;
+  gap: 6px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: var(--stripe) solid var(--text-faint);
+  border-radius: var(--radius-ui);
+  box-shadow: inset 0 1px 0 var(--edge-hi), var(--shadow-hard-lg);
+}
+.gl-viewer .empty strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: condensed;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* --- Colophon ------------------------------------------------------------- */
+
+.gl-viewer .colophon {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+}
+.gl-viewer .colophon::before {
+  content: "";
+  display: block;
+  height: 5px;
+  margin-bottom: 14px;
+  background: var(--ridge);
+}
+.gl-viewer .colophon a {
+  text-decoration-color: var(--chrome-underline);
+}
+.gl-viewer .colophon a:hover { color: var(--text); }
+
+/* --- Motion --------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl-viewer .icon-button,
+  .gl-viewer .pillbutton,
+  .gl-viewer .plink,
+  .gl-viewer .select,
+  .gl-viewer .chip {
+    transition: color var(--snap), border-color var(--snap),
+                background var(--snap), box-shadow var(--snap),
+                transform var(--snap);
+  }
+  .gl-viewer .viewtab {
+    transition: color var(--snap), background var(--snap);
+  }
+}
+
+/* --- Phones and the filter sheet ------------------------------------------ */
+
+@media (max-width: 700px) {
+  /* The ridges would sit on the edge of a scrolling tab strip. */
+  .gl-viewer .masthead::before { display: none; }
+
+  /* The panel's own padding is room the covers need more. */
+  .gl-viewer .hero__inner {
+    width: auto;
+    padding: 14px 15px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .gl-viewer .hero__facts { letter-spacing: 0; }
+  .gl-viewer .empty { margin: 36px auto; padding: 16px 18px; }
+}
+
+.gl-viewer .sheet {
+  border-radius: var(--radius-ui) var(--radius-ui) 0 0;
+  border-top: var(--stripe) solid var(--accent);
+}
+
+.gl-viewer .sheet__head {
+  position: relative;
+  padding-top: 20px;
+}
+/* A grip, where a sheet would have its handle. Decoration: the sheet closes
+   from its own button and the backdrop. */
+.gl-viewer .sheet__head::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 40px;
+  height: 9px;
+  transform: translateX(-50%);
+  background: var(--ridge);
+}
+
+.gl-viewer .sheet__title {
+  font-weight: 800;
+  font-stretch: condensed;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* --- Forced colours ------------------------------------------------------- */
+
+/* Shadows and fills vanish here, so the edges and the current state have to
+   come from borders and system colours. */
+@media (forced-colors: active) {
+  .gl-viewer .hero__inner,
+  .gl-viewer .empty,
+  .gl-viewer .views,
+  .gl-viewer .chip,
+  .gl-viewer .plink,
+  .gl-viewer .search__input,
+  .gl-viewer .select select,
+  .gl-viewer .icon-button,
+  .gl-viewer .pillbutton {
+    border: 1px solid CanvasText;
+  }
+  .gl-viewer .viewtab[aria-current="true"],
+  .gl-viewer .chip[aria-selected="true"],
+  .gl-viewer .pillbutton[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .gl-viewer .chip[aria-selected="true"] .chip__count { color: HighlightText; }
+  .gl-viewer .search__input:focus-visible { outline: 2px solid Highlight; }
+  .gl-viewer::before,
+  .gl-viewer .masthead::before,
+  .gl-viewer .sheet__head::before,
+  .gl-viewer .colophon::before { display: none; }
+  .gl-viewer .colophon { border-top: 1px solid CanvasText; padding-top: 14px; }
+}
+
+/* ==========================================================================
+   Cartridge label: shelf
+   Cover tiles and everything pinned to them, the statline above the grid,
+   and the hardware panels below it. The cover art itself is never touched:
+   labels sit at its edges, and the lift happens to the whole tile.
+   ========================================================================== */
+
+/* --- Statline ------------------------------------------------------------- */
+
+/* The count is a readout, so it reads like one. */
+.gl-viewer .statline__count {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* Full-strength text with the accent as the underline: the accent alone is
+   too light to be a text colour, and the link still has to look like one. */
+.gl-viewer .statline .link-button {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .gl-viewer .statline .link-button:hover { text-decoration-color: currentColor; }
+}
+
+/* --- Tile ----------------------------------------------------------------- */
+
+.gl-viewer .tile {
+  /* Only the transform moves, and only when motion is welcome (below): an
+     animated shadow across 242 tiles is the expensive kind of nice. */
+  transition: none;
+}
+
+/* Pulled off the shelf: up, a degree of tilt, and a hard accent edge left
+   behind where it stood. The soft lift stays underneath for depth. */
+.gl-viewer .tile:not(.tile--wanted):focus-visible {
+  transform: translateY(-4px) rotate(-1deg);
+  box-shadow: 4px 4px 0 var(--accent-deep), var(--shadow-lift);
+}
+@media (hover: hover) {
+  .gl-viewer .tile:not(.tile--wanted):hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 4px 4px 0 var(--accent-deep), var(--shadow-lift);
+  }
+  .gl-viewer .tile:not(.tile--wanted):active {
+    transform: translateY(-1px) rotate(-0.5deg);
+    box-shadow: 2px 2px 0 var(--accent-deep), var(--shadow-tile);
+  }
+}
+/* A tap leaves :hover stuck on touch screens; the base rule would keep the
+   tile raised after the detail closes. */
+@media (hover: none) {
+  .gl-viewer .tile:not(.tile--wanted):hover:not(:focus-visible) {
+    transform: none;
+    box-shadow: var(--shadow-tile);
+  }
+}
+
+/* The ring is the text colour, not the accent: it has to clear 3:1 against
+   the page in both themes. The brackets below are the flourish. */
+.gl-viewer .tile:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* The tilt is the hover now; a zoom on top of it makes the art swim. */
+.gl-viewer .tile:hover .tile__cover { transform: none; }
+
+/* Corner brackets, a cursor on a select screen. ::after because the tile uses
+   neither pseudo-element and this one paints over the badges. The ring is
+   dark / accent / dark so it holds on a white cover and a black one; the mask
+   keeps only the four corners of it. */
+.gl-viewer .tile::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(10, 8, 6, 0.7);
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 0 0 3px rgba(10, 8, 6, 0.7);
+  --gl-shelf-corner: linear-gradient(#000 0 0);
+  -webkit-mask:
+    var(--gl-shelf-corner) top left / 14px 14px no-repeat,
+    var(--gl-shelf-corner) top right / 14px 14px no-repeat,
+    var(--gl-shelf-corner) bottom left / 14px 14px no-repeat,
+    var(--gl-shelf-corner) bottom right / 14px 14px no-repeat;
+  mask:
+    var(--gl-shelf-corner) top left / 14px 14px no-repeat,
+    var(--gl-shelf-corner) top right / 14px 14px no-repeat,
+    var(--gl-shelf-corner) bottom left / 14px 14px no-repeat,
+    var(--gl-shelf-corner) bottom right / 14px 14px no-repeat;
+  pointer-events: none;
+  opacity: 0;
+}
+.gl-viewer .tile:focus-visible::after { opacity: 1; }
+
+/* --- Title plate ---------------------------------------------------------- */
+
+/* A printed label strip rather than a scrim: solid, so the title reads the
+   same over any cover, with the label stripe along its top edge. The slide
+   and the always-visible cases are left to the base rules. */
+.gl-viewer .tile__plate {
+  padding: 7px 9px 8px;
+  background: var(--surface);
+  color: var(--text);
+  border-top: 3px solid var(--accent);
+  box-shadow: inset 0 1px 0 var(--edge-hi);
+}
+
+.gl-viewer .tile__sub {
+  margin-top: 3px;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+@media (max-width: 560px) {
+  .gl-viewer .tile__plate { padding: 5px 7px 6px; }
+}
+
+/* --- Pinned to the art ---------------------------------------------------- */
+
+/* A spine tab, flush in the corner; the tile's own radius rounds its outer
+   corner. White with a shadow, as the base, so a light platform colour still
+   carries its text. */
+.gl-viewer .tile__badge {
+  top: 0;
+  left: 0;
+  padding: 3px 7px 3px 6px;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  border-radius: 0 0 var(--radius-label) 0;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.gl-viewer .tile__copies {
+  top: 0;
+  right: 0;
+  padding: 3px 6px 3px 7px;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  border-radius: 0 0 0 var(--radius-label);
+  box-shadow: inset 0 -2px 0 var(--accent-deep);
+}
+
+.gl-viewer .tile__want {
+  top: 0;
+  right: 0;
+  padding: 3px 7px;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 var(--radius-label);
+}
+
+/* Still a marker rather than a label, but squared to match the rest. */
+.gl-viewer .tile__note {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+/* Small stamped labels, set a touch off square the way a stamp lands. */
+.gl-viewer .tile__status {
+  min-width: 24px;
+  padding: 2px 6px;
+  font-family: var(--font-label);
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-radius: var(--radius-label);
+  transform: rotate(-2deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+/* A game in progress is the one to look at, so only it stands proud; the
+   settled stamps sit flat, alongside the base rule's dimmed cover. */
+.gl-viewer .tile__status--playing {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* --- Box shelf ------------------------------------------------------------ */
+
+/* Short landscape boxes have little height to spare for the label. The badge
+   stays hidden by the base rule. */
+.gl-viewer .shelf--boxes .tile__plate { padding: 5px 8px 6px; }
+
+/* --- Mini tile (timeline, compare) ---------------------------------------- */
+
+.gl-viewer .minitile {
+  border-radius: var(--radius-ui);
+  transition: none;
+}
+.gl-viewer button.minitile:focus-visible {
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow: 3px 3px 0 var(--accent-deep), var(--shadow-lift);
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: var(--radius-ui);
+}
+@media (hover: hover) {
+  .gl-viewer button.minitile:hover {
+    transform: translateY(-3px) rotate(-1deg);
+    box-shadow: 3px 3px 0 var(--accent-deep), var(--shadow-lift);
+  }
+}
+/* A div minitile opens nothing, so it should not pretend it can. */
+.gl-viewer div.minitile:hover { transform: none; box-shadow: var(--shadow-tile); }
+@media (hover: none) {
+  .gl-viewer .minitile:hover:not(:focus-visible) {
+    transform: none;
+    box-shadow: var(--shadow-tile);
+  }
+}
+
+.gl-viewer .minitile__name {
+  padding: 4px 5px 5px;
+  background: var(--surface);
+  color: var(--text);
+  border-top: 2px solid var(--accent);
+}
+
+.gl-viewer .minitile__badge {
+  top: 0;
+  left: 0;
+  padding: 2px 5px 2px 4px;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  border-radius: 0 0 var(--radius-label) 0;
+}
+
+.gl-viewer .minitile__sub {
+  top: 0;
+  right: 0;
+  padding: 2px 4px 2px 5px;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  border-radius: 0 0 0 var(--radius-label);
+}
+
+/* --- Hardware ------------------------------------------------------------- */
+
+.gl-viewer .hardware__heading {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.gl-viewer .hw-group {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+}
+
+/* A moulded panel with the label stripe down its leading edge. */
+.gl-viewer .hw-card {
+  border-left: var(--stripe) solid var(--accent);
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+
+.gl-viewer .hw-card__art {
+  border-radius: var(--radius-label);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.gl-viewer .hw-card__initials { font-family: var(--font-label); }
+
+.gl-viewer .hw-card__meta {
+  margin-top: 3px;
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.gl-viewer .hw-card__qty {
+  top: 0;
+  right: 0;
+  padding: 2px 6px 2px 7px;
+  font-family: var(--font-label);
+  font-size: 0.66rem;
+  border-radius: 0 calc(var(--radius-ui) - 1px) 0 var(--radius-label);
+  box-shadow: inset 0 -2px 0 var(--accent-deep);
+}
+/* The tab sits where the name would run; keep the two apart. */
+.gl-viewer .hw-card:has(.hw-card__qty) .hw-card__body { padding-right: 22px; }
+
+/* --- Motion --------------------------------------------------------------- */
+
+/* Still no entrance animation on the grid: see the base motion block. */
+@media (prefers-reduced-motion: no-preference) {
+  .gl-viewer .tile { transition: transform var(--snap) var(--ease); }
+  .gl-viewer .tile:hover,
+  .gl-viewer .tile:focus-visible { transition-duration: 160ms; }
+  .gl-viewer .minitile { transition: transform 140ms var(--ease); }
+
+  .gl-viewer .tile:focus-visible::after {
+    animation: gl-shelf-blink 1.2s steps(2, jump-none) infinite alternate;
+  }
+  @keyframes gl-shelf-blink {
+    from { opacity: 1; }
+    to   { opacity: 0.45; }
+  }
+}
+
+/* The base reduced-motion block cancels the hover lift at lower specificity
+   than the rules above, so it is restated here. The hard edge stays: it is
+   the feedback, and it does not move. */
+@media (prefers-reduced-motion: reduce) {
+  .gl-viewer .tile:hover,
+  .gl-viewer .tile:focus-visible,
+  .gl-viewer .tile:active,
+  .gl-viewer .minitile:hover,
+  .gl-viewer .minitile:focus-visible { transform: none; }
+}
+
+@media print {
+  .gl-viewer .tile,
+  .gl-viewer .tile__status { transform: none; }
+  .gl-viewer .tile::after { display: none; }
+}
+
+/* --- Forced colours ------------------------------------------------------- */
+
+/* Shadows and backgrounds are dropped here, which takes the hard edge, the
+   badge fills and the note marker with them. Borders bring them back. */
+@media (forced-colors: active) {
+  .gl-viewer .tile:focus-visible { outline: 3px solid Highlight; }
+  .gl-viewer .tile::after {
+    forced-color-adjust: none;
+    border: 3px solid Highlight;
+    box-shadow: none;
+  }
+  .gl-viewer .tile__badge,
+  .gl-viewer .tile__copies,
+  .gl-viewer .tile__want,
+  .gl-viewer .tile__status,
+  .gl-viewer .minitile__badge,
+  .gl-viewer .minitile__sub,
+  .gl-viewer .hw-card__qty { border: 1px solid CanvasText; }
+  .gl-viewer .tile__note {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: 0 0 0 2px Canvas;
+  }
+  .gl-viewer .tile__plate { border-top-color: CanvasText; }
+}
+
+/* ==========================================================================
+   Cartridge label: the detail dialog
+   A case insert: a firm frame, the label stripe along the top, a short hard
+   drop, and a strip of grip ridges on one edge. The cover keeps its plain
+   frame; everything here dresses the paper around it.
+   ========================================================================== */
+
+.gl-viewer {
+  /* The soft modal shadow, turned down so the hard edge does the work. */
+  --cd-drop: 0 18px 44px rgba(24, 22, 20, 0.2);
+  /* Stamp fills. Darker than the tile badges so white mono text clears AA
+     at this size. */
+  --cd-playing: #24723f;
+  --cd-dropped: #5c5c66;
+}
+
+:root[data-theme="dark"] .gl-viewer,
+:root[data-theme="auto"] .gl-viewer {
+  --cd-drop: 0 22px 52px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] .gl-viewer {
+    --cd-drop: 0 18px 44px rgba(24, 22, 20, 0.2);
+  }
+}
+
+/* --- Shell ---------------------------------------------------------------- */
+
+.gl-viewer .detail {
+  border: 1px solid var(--border-strong);
+  border-top: var(--stripe) solid var(--accent);
+  border-radius: var(--radius-ui);
+  box-shadow: var(--shadow-hard-lg), var(--cd-drop);
+}
+
+/* The borders now eat a few pixels of the dialog's height; without this the
+   scroller pokes out under the bottom edge. */
+.gl-viewer .detail__inner {
+  max-height: calc(min(88vh, 760px) - var(--stripe) - 1px);
+  border-radius: var(--radius-label);
+}
+
+/* Grip ridges down the left edge, in the padding, clear of the cover.
+   Left rather than right so a classic scrollbar never lands on them. */
+.gl-viewer .detail::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 8px;
+  height: 56px;
+  margin-top: -28px;
+  background: var(--ridge);
+  pointer-events: none;
+}
+
+.gl-viewer .detail__cover { border-radius: var(--radius-ui); }
+
+/* --- Header --------------------------------------------------------------- */
+
+/* Platform and year read as a catalogue code, not a sentence. */
+.gl-viewer .detail__eyebrow {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+/* Uppercase, but sized down and balanced so a 60-character title still
+   breaks into readable lines on a phone. */
+.gl-viewer .detail__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Was accent-coloured text; the accent is a fill, never ink. */
+.gl-viewer .detail__episode {
+  display: inline-block;
+  padding: 2px 7px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: var(--radius-label);
+  box-shadow: var(--shadow-accent);
+}
+
+.gl-viewer .detail__genres li {
+  padding: 2px 7px;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-label);
+}
+
+/* --- Write-ups ------------------------------------------------------------ */
+
+.gl-viewer .detail__verdict {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-label);
+}
+
+/* The owner's note: a label stuck inside the case. Tinted paper and a stripe
+   set it apart from the description; the words stay plain sans. */
+.gl-viewer .detail__notes {
+  padding: 9px 14px 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  border: 1px solid var(--border-strong);
+  border-left: var(--stripe) solid var(--accent);
+  border-radius: var(--radius-label);
+}
+.gl-viewer .detail__notes::before {
+  content: "Note";
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.gl-viewer .detail__video {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-accent);
+}
+.gl-viewer .detail__video:active {
+  transform: translateY(2px);
+  box-shadow: var(--mould);
+}
+
+/* --- Catalogue data ------------------------------------------------------- */
+
+/* The back of the case: label, dotted leader, value. The leader fills
+   whatever the label leaves of the column, so the values line up. */
+.gl-viewer .detail__meta {
+  gap: 8px 8px;
+  align-items: baseline;
+  border-top-color: var(--border-strong);
+}
+.gl-viewer .detail__meta dt {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-top: 0;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--text-soft);
+}
+.gl-viewer .detail__meta dt::after {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 14px;
+  border-bottom: 1px dotted var(--border-strong);
+}
+.gl-viewer .detail__meta dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gl-viewer .detail__score,
+.gl-viewer .detail__stamp {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+}
+.gl-viewer .detail__score {
+  background: var(--surface-sunk);
+  box-shadow: var(--mould);
+}
+
+/* Inked on at a slight angle, the way a rubber stamp lands. */
+.gl-viewer .detail__stamp {
+  border-color: transparent;
+  transform: rotate(-1.5deg);
+}
+.gl-viewer .detail__stamp--beaten {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent-deep);
+}
+.gl-viewer .detail__stamp--playing { color: #fff; background: var(--cd-playing); }
+.gl-viewer .detail__stamp--dropped { color: #fff; background: var(--cd-dropped); }
+
+/* --- Buttons -------------------------------------------------------------- */
+
+.gl-viewer .detail__close,
+.gl-viewer .detail__step {
+  width: 40px; height: 40px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+
+/* No growing on hover: moulded keys press, they don't swell. */
+.gl-viewer .detail__step:hover { transform: none; }
+@media (hover: hover) {
+  .gl-viewer .detail__close:hover,
+  .gl-viewer .detail__step:not([disabled]):hover {
+    background: var(--surface-sunk);
+  }
+}
+
+.gl-viewer .detail__close:active,
+.gl-viewer .detail__step:not([disabled]):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.gl-viewer .detail__step[disabled] { box-shadow: var(--mould); }
+
+/* The global ring is the accent, which is too light to see against white. */
+.gl-viewer .detail :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1032px) {
+  .gl-viewer .detail__nav { border-radius: 0 0 var(--radius-label) var(--radius-label); }
+}
+
+@media (max-width: 420px) {
+  .gl-viewer .detail__title { font-size: 1.2rem; }
+}
+
+/* --- Motion --------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Slides up and seats with a one-pixel click, like a cart going home. */
+  .gl-viewer .detail[open] { animation: cd-insert 150ms ease-out; }
+  @keyframes cd-insert {
+    0%   { opacity: 0; transform: translateY(8px); }
+    70%  { opacity: 1; transform: translateY(-1px); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  .gl-viewer .detail__close,
+  .gl-viewer .detail__step,
+  .gl-viewer .detail__video {
+    transition: transform var(--snap) linear, box-shadow var(--snap) linear,
+                background var(--snap) linear;
+  }
+}
+
+/* --- Forced colours ------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .gl-viewer .detail {
+    border: 2px solid CanvasText;
+    border-top-width: var(--stripe);
+  }
+  .gl-viewer .detail::after { display: none; }
+  .gl-viewer .detail__close,
+  .gl-viewer .detail__step,
+  .gl-viewer .detail__video,
+  .gl-viewer .detail__episode,
+  .gl-viewer .detail__score,
+  .gl-viewer .detail__stamp {
+    border: 1px solid ButtonText;
+  }
+  .gl-viewer .detail__notes { border-color: CanvasText; }
+  .gl-viewer .detail :focus-visible { outline-color: Highlight; }
+}
+
+/* ==========================================================================
+   Cartridge label: views
+   Stats, timeline, lists, the log, compare and following. Every panel here is
+   the same moulded label: a lit top edge, a short hard bottom edge, squared
+   corners. Counts and dates take the mono label face; anything somebody wrote
+   stays in the normal sans.
+
+   Scoped to .gl-viewer throughout, because .cmp__*, .lists__* and .stat are
+   also used by the manager, which keeps the plain look.
+   ========================================================================== */
+
+/* --- Shared --------------------------------------------------------------- */
+
+/* One panel recipe for every raised surface in these views. */
+.gl-viewer .stat,
+.gl-viewer .panel,
+.gl-viewer .listhead,
+.gl-viewer .logentry,
+.gl-viewer .cmp__confirm {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+
+/* Section headings. Heavy and uppercase, but sized like headings inside a
+   view, not like the page's own title. */
+.gl-viewer .cmp__title,
+.gl-viewer .listhead__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.gl-viewer .panel__title,
+.gl-viewer .cmp__heading {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* The accent ring is about 2:1 on the light plastic, so the marks and controls
+   here take a text-coloured ring, which clears 3:1 in both themes. */
+.gl-viewer .bar:focus-visible,
+.gl-viewer .col:focus-visible,
+.gl-viewer .cmp__go:focus-visible,
+.gl-viewer .discover__chip:focus-visible,
+.gl-viewer .river__who:focus-visible,
+.gl-viewer a.river__title:focus-visible,
+.gl-viewer .logentry__p a:focus-visible,
+.gl-viewer .logentry__thumb:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  border-radius: var(--radius-label);
+}
+
+/* --- Stats ---------------------------------------------------------------- */
+
+/* A KPI card carries its label stripe along the top edge, the way a cartridge
+   label sits on the top of the shell. */
+.gl-viewer .stat {
+  border-top: var(--stripe) solid var(--accent);
+  padding: 14px 16px 15px;
+}
+.gl-viewer .stat__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.gl-viewer .stat__label {
+  margin-top: 4px;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gl-viewer .panel__note { font-size: 0.8rem; }
+
+/* Bars keep a single solid fill so magnitude stays the thing you read; only
+   the ends change, squared off against a crisp track. */
+.gl-viewer .bar { border-radius: var(--radius-label); }
+.gl-viewer .bar__dot { border-radius: 1px; }
+.gl-viewer .bar__track {
+  height: 10px;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.gl-viewer .bar__fill { border-radius: 0; }
+.gl-viewer .bar__value {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+}
+
+.gl-viewer .col { border-radius: var(--radius-label); }
+/* A baseline under each column, so short columns still sit on something. */
+.gl-viewer .col__track { border-bottom: 1px solid var(--border-strong); }
+.gl-viewer .col__fill { border-radius: 0; }
+.gl-viewer .col__value,
+.gl-viewer .col__label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: -0.02em;
+}
+
+.gl-viewer .rank {
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+}
+/* The rank as a small boxed label, like a catalogue number. */
+.gl-viewer .rank__num {
+  justify-self: start;
+  min-width: 22px;
+  padding: 1px 3px;
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+}
+.gl-viewer .rank__value {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+}
+
+.gl-viewer .charttip {
+  padding: 5px 9px;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+
+/* Play-tracking progress, squared the same way as the bars. */
+.gl-viewer .progress__track,
+.gl-viewer .listprog__track {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.gl-viewer .progress__fill,
+.gl-viewer .listprog__fill { border-radius: 0; }
+.gl-viewer .progress__text,
+.gl-viewer .listprog__text {
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+}
+
+/* --- Timeline ------------------------------------------------------------- */
+
+/* The decade as a stamped marker: a short label stripe, the year, then a
+   ridge rule running out to the edge. */
+.gl-viewer .era {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.gl-viewer .era::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 16px;
+  height: var(--stripe);
+  background: var(--accent);
+}
+.gl-viewer .era::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 5px;
+  background: var(--ridge);
+}
+
+.gl-viewer .yearrow__num {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.gl-viewer .yearrow__count {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+}
+
+/* --- Lists ---------------------------------------------------------------- */
+
+.gl-viewer .listhead {
+  padding: 15px 18px 16px;
+  border-left: var(--stripe) solid var(--accent);
+}
+
+/* A filled stamp rather than accent text, which would not clear contrast. */
+.gl-viewer .listhead__tag {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid var(--accent-deep);
+  border-radius: var(--radius-label);
+}
+
+.gl-viewer .lists__how {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+}
+/* A recessed well: the code is something to copy out, not a panel. */
+.gl-viewer .lists__code {
+  font-family: var(--font-label);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 2px 0 var(--border);
+}
+
+/* --- Log ------------------------------------------------------------------ */
+
+/* A post is the owner's voice: raised, with the label stripe and a filled tag.
+   A milestone is the collection reporting on itself, so it sits flat and
+   recessed with only a stamped outline tag. */
+.gl-viewer .logentry--post { border-left: var(--stripe) solid var(--accent); }
+.gl-viewer .logentry--milestone {
+  background: var(--surface-sunk);
+  box-shadow: none;
+}
+
+.gl-viewer .logentry__kind {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0 5px;
+  color: var(--text-soft);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-label);
+}
+.gl-viewer .logentry__kind--post {
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent-deep);
+}
+
+.gl-viewer .logentry__date {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Link text in the reader's colour, the accent kept to the underline. */
+.gl-viewer .logentry__p a {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* Whose shelf, as a small stamped name with a square of the label colour. */
+.gl-viewer .river__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.gl-viewer .river__who::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+.gl-viewer .river__who:hover { text-decoration-color: var(--accent); }
+
+/* Friends of friends: a recessed tray of raised keys. */
+.gl-viewer .discover {
+  border-color: var(--border-strong);
+  box-shadow: inset 0 2px 0 var(--border);
+}
+.gl-viewer .discover__label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  color: var(--text-soft);
+}
+.gl-viewer .discover__chip {
+  border-radius: var(--radius-ui);
+  box-shadow: var(--mould), var(--shadow-hard);
+}
+.gl-viewer .discover__chip:hover {
+  color: var(--text);
+  border-color: var(--accent-deep);
+}
+.gl-viewer .discover__chip:active { transform: translateY(2px); box-shadow: var(--mould); }
+.gl-viewer .discover__count {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+}
+.gl-viewer .discover__chip:hover .discover__count { color: var(--text-faint); }
+
+/* --- Compare -------------------------------------------------------------- */
+
+/* The address box is a recessed slot; the button a raised key beside it. */
+.gl-viewer .cmp__input {
+  padding: 10px 13px;
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-ui);
+  box-shadow: inset 0 2px 0 var(--border);
+}
+.gl-viewer .cmp__input::placeholder { color: var(--text-faint); }
+.gl-viewer .cmp__input:focus {
+  border-color: var(--text-soft);
+  box-shadow: inset 0 2px 0 var(--border);
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.gl-viewer .cmp__go {
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-color: var(--accent-deep);
+  border-radius: var(--radius-ui);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--shadow-accent);
+}
+.gl-viewer .cmp__go:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.gl-viewer .cmp__friendlabel {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+}
+
+.gl-viewer .cmp__status {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ui);
+}
+.gl-viewer .cmp__status[data-kind="error"] { border-left-width: var(--stripe); }
+
+.gl-viewer .cmp__confirm { border-left: var(--stripe) solid var(--accent); }
+
+.gl-viewer .cmp__badge {
+  padding: 0 6px;
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  border-color: var(--border-strong);
+  border-radius: var(--radius-label);
+}
+
+/* --- Motion --------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .gl-viewer .cmp__go,
+  .gl-viewer .discover__chip {
+    transition: transform var(--snap) linear, box-shadow var(--snap) linear,
+                border-color var(--snap) linear, filter 0.16s var(--ease);
+  }
+}
+
+/* --- Print and forced colours -------------------------------------------- */
+
+/* Browsers drop backgrounds when printing, which would print empty charts. */
+@media print {
+  .gl-viewer .bar__fill,
+  .gl-viewer .col__fill,
+  .gl-viewer .listprog__fill,
+  .gl-viewer .progress__fill {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Forced colours strip fills and shadows, so the marks are painted in the
+   system text colour and tracks and stripes keep a real border. */
+@media (forced-colors: active) {
+  .gl-viewer .bar__fill,
+  .gl-viewer .col__fill,
+  .gl-viewer .listprog__fill,
+  .gl-viewer .progress__fill,
+  .gl-viewer .era::before,
+  .gl-viewer .river__who::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .gl-viewer .bar__track,
+  .gl-viewer .listprog__track,
+  .gl-viewer .progress__track { border: 1px solid CanvasText; }
+  .gl-viewer .col__track { border-bottom-color: CanvasText; }
+  .gl-viewer .era::after {
+    height: 0;
+    background: none;
+    border-top: 1px solid CanvasText;
+  }
+  .gl-viewer .stat,
+  .gl-viewer .panel,
+  .gl-viewer .listhead,
+  .gl-viewer .logentry,
+  .gl-viewer .discover,
+  .gl-viewer .cmp__confirm,
+  .gl-viewer .cmp__status { border-color: CanvasText; }
+  .gl-viewer .logentry--milestone { border-style: dashed; }
+}
+
+/* --- Fit and finish ------------------------------------------------------- */
+
+/* These views start flush under the masthead, which was fine against a soft
+   edge and reads as cramped against a firm one. */
+.gl-viewer .view > :is(.lists, .log, .stats, .cmp) { margin-top: 20px; }

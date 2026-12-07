@@ -7,12 +7,16 @@
 // in the address bar that always points at whatever is open.
 
 import { h, safeImageUrl, placeholderCover, playStatus, STATUS_LABEL } from './lib.js';
+import { platformInfo } from './platforms.mjs';
 
 const $ = (sel) => document.querySelector(sel);
 
-function metaRow(term, value) {
+// `tag` boxes the value as a printed label (the score, the play status), so
+// it needs its own element rather than stretching across the whole cell.
+function metaRow(term, value, tag) {
   if (!value) return [];
-  return [h('dt', { text: term }), h('dd', { text: value })];
+  const dd = tag ? h('dd', {}, h('span', { class: tag, text: value })) : h('dd', { text: value });
+  return [h('dt', { text: term }), dd];
 }
 
 /**
@@ -59,7 +63,9 @@ export function createDetail({ visible, episodes, onClose = () => {} }) {
       el.cover.src = placeholderCover(game.platform);
     };
 
-    el.platform.textContent = game.platform;
+    // The eyebrow is a catalogue code ("SNES · 1995"); the full platform name
+    // moves into the list below so nothing is lost by shortening it.
+    el.platform.textContent = game.platform ? platformInfo(game.platform).short : '';
     el.year.textContent = game.year || '';
     el.title.textContent = game.title;
 
@@ -67,15 +73,17 @@ export function createDetail({ visible, episodes, onClose = () => {} }) {
     el.description.textContent = game.description || '';
 
     el.meta.replaceChildren(
+      ...metaRow('Platform', game.platform),
       ...metaRow('Developer', game.developer),
       ...metaRow('Publisher', game.publisher),
       ...metaRow('Condition', game.condition),
       ...metaRow('Copies', game.copies > 1 ? String(game.copies) : null),
       ...metaRow('Edition', game.release),
       ...metaRow('Region', game.region),
-      ...metaRow('Metascore', game.metacritic ? `${game.metacritic}/100` : null),
+      ...metaRow('Metascore', game.metacritic ? `${game.metacritic}/100` : null, 'detail__score'),
       ...metaRow('Added', game.added),
-      ...metaRow('Status', playStatus(game) === 'unplayed' ? null : STATUS_LABEL[playStatus(game)]),
+      ...metaRow('Status', playStatus(game) === 'unplayed' ? null : STATUS_LABEL[playStatus(game)],
+        `detail__stamp detail__stamp--${playStatus(game)}`),
       ...metaRow('Beaten', game.beatenOn),
     );
 

@@ -10,6 +10,7 @@ index.html               the page
 Open GameLog Manager.*    double-click to open the editor (Mac / Windows)
 Start Fresh.*             double-click to empty a fresh copy (Mac / Windows)
 assets/css/styles.css    all the styling; colours are CSS variables at the top
+assets/css/cartridge.css the viewer's look, layered on top; delete its link in index.html for the plain one
 assets/js/app.js         state, routing, the shelf
 assets/js/detail.js      the detail dialog
 assets/js/lib.js         helpers shared by every view
