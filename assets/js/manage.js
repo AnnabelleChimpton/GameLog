@@ -858,21 +858,18 @@ function gameEditor(game) {
 
 function renderGames() {
   const wrap = $('#tab-games');
-  const term = state.gameQuery.trim().toLowerCase();
-  const games = term
-    // A platform can legitimately be missing (the row below renders it as
-    // "⚠ no platform"), so the filter has to tolerate it too.
-    ? state.collection.games.filter((g) =>
-        g.title.toLowerCase().includes(term) || (g.platform || '').toLowerCase().includes(term))
-    : state.collection.games;
+  const hint = h('span', { class: 'mg-hint' });
+  const list = h('div');
 
   const search = h('div', { class: 'mg-listbar mg-listbar--sticky' },
     h('input', {
       class: 'cmp__input', type: 'search', placeholder: 'Filter your games…',
       value: state.gameQuery,
-      oninput: (e) => { state.gameQuery = e.target.value; renderGames(); },
+      // Typing refills only the list below: a full renderGames() here would
+      // replace this very input and drop its focus after every keystroke.
+      oninput: (e) => { state.gameQuery = e.target.value; renderGameRows(list, hint); },
     }),
-    h('span', { class: 'mg-hint', text: `${games.length} of ${plural(state.collection.games.length, 'game')}` }),
+    hint,
     h('span', { class: 'mg-grow' }),
     h('button', {
       type: 'button', class: 'pillbutton pillbutton--accent',
@@ -916,6 +913,21 @@ function renderGames() {
       },
     }, h('span', { text: '+ Add a game' })));
 
+  renderGameRows(list, hint);
+  wrap.replaceChildren(search, list);
+}
+
+/** The filterable part of the games tab: the rows and the "N of M" count. */
+function renderGameRows(list, hint) {
+  const term = state.gameQuery.trim().toLowerCase();
+  const games = term
+    // A platform can legitimately be missing (the row below renders it as
+    // "⚠ no platform"), so the filter has to tolerate it too.
+    ? state.collection.games.filter((g) =>
+        g.title.toLowerCase().includes(term) || (g.platform || '').toLowerCase().includes(term))
+    : state.collection.games;
+  hint.textContent = `${games.length} of ${plural(state.collection.games.length, 'game')}`;
+
   const rows = games.slice(0, 400).map((game) => {
     const open = state.editing === game.id;
     return h('div', { class: 'mg-gamerow', dataset: { gameId: game.id } },
@@ -937,12 +949,12 @@ function renderGames() {
       open ? gameEditor(game) : null);
   });
 
-  wrap.replaceChildren(search,
+  list.replaceChildren(
     rows.length ? h('div', { class: 'mg-items' }, rows)
       : h('div', { class: 'mg-empty' }, h('p', { text: 'Nothing matches.' })),
-    games.length > 400
-      ? h('p', { class: 'mg-hint', text: 'Showing the first 400: narrow the filter to see more.' })
-      : null);
+    ...(games.length > 400
+      ? [h('p', { class: 'mg-hint', text: 'Showing the first 400: narrow the filter to see more.' })]
+      : []));
 }
 
 function uniqueGameId(game) {
