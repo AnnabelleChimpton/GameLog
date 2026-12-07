@@ -97,6 +97,30 @@
       "wikidataId": null
     },
     {
+      "id": "microsoft-xbox-american-chopper",
+      "title": "American Chopper",
+      "platform": "Microsoft Xbox",
+      "year": 2004,
+      "cover": "assets/covers/microsoft-xbox-american-chopper.jpg",
+      "description": "Be hired into the shop of the hit TV series American Chopper. Here's your chance to ride the bikes built by the Teutuls. Choose from the POW/MIA Bike, Jet Bike, Black Widow Bike, and others. You're also sent on missions to create your very own, original themed chopper that rivals those built by Paul Sr. and Paul Jr. Experience first-hand all of the hard work, drama, and thrill of creating one of the most beautiful bikes on the road today.",
+      "genres": [
+        "Racing"
+      ],
+      "developer": null,
+      "publisher": null,
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": null,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 47304,
+      "wikidataId": null
+    },
+    {
       "id": "nintendo-gamecube-animal-crossing",
       "title": "Animal Crossing",
       "platform": "Nintendo GameCube",
@@ -164,6 +188,31 @@
       "notes": null,
       "added": "2024-10-09",
       "igdbId": 303811
+    },
+    {
+      "id": "microsoft-xbox-bad-boys-miami-takedown",
+      "title": "Bad Boys: Miami Takedown",
+      "platform": "Microsoft Xbox",
+      "year": 2004,
+      "cover": "assets/covers/microsoft-xbox-bad-boys-miami-takedown.jpg",
+      "description": "Mike Lowrey and Marcus Burnett of the Tactical Narcotics Team are back to fight crime in Bad Boys II. Based on the movie, Bad Boys II follows this unlikely duo as they try to stop illegal drug trade in Miami. Through 15 action-packed stages, you'll play as either Mike or Marcus in first- or third-person viewpoints. Search for clues, wield a variety of weapons, and tear through fully destructible environments to complete a variety of mission objectives.",
+      "genres": [
+        "Shooter",
+        "Adventure"
+      ],
+      "developer": "Blitz Games",
+      "publisher": "Crave Entertainment, Empire Interactive",
+      "region": null,
+      "release": null,
+      "condition": "Boxed (no manual)",
+      "copies": 1,
+      "metacritic": 35,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 5736,
+      "wikidataId": null
     },
     {
       "id": "snes-super-famicom-ballz-3d",
@@ -477,6 +526,33 @@
       "igdbId": 3837,
       "boxart": "assets/boxart/microsoft-xbox-buffy-the-vampire-slayer-chaos-bleeds.jpg",
       "boxartRatio": 0.714
+    },
+    {
+      "id": "microsoft-xbox-cabela-s-dangerous-hunts",
+      "title": "Cabela's Dangerous Hunts",
+      "platform": "Microsoft Xbox",
+      "year": 2003,
+      "cover": "assets/covers/microsoft-xbox-cabela-s-dangerous-hunts.jpg",
+      "description": "Get ready for the next evolution in hunting games! The animals now want to get even. Cabela's Dangerous Hunts delivers intense action in exotic locations through out the globe featuring some of the world's most ferocious animals on the planet! Encounter grizzly bears, rhinos, leopards, cape buffalo and many more, in palm sweaty heart pounding hunting action. You'll soon realize first hand what every hunter fears most with terrifying \"kill or be killed\" hunting action never before released.",
+      "genres": [
+        "Shooter",
+        "Simulator",
+        "Sport",
+        "Adventure"
+      ],
+      "developer": "FUN Labs, Sand Grain Studios",
+      "publisher": "Zoo Digital, Activision Value, Activision",
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": 49,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 5763,
+      "wikidataId": null
     },
     {
       "id": "microsoft-xbox-call-of-duty-3",
@@ -2996,6 +3072,32 @@
       "boxartRatio": 0.714
     },
     {
+      "id": "microsoft-xbox-motogp-2",
+      "title": "MotoGP 2",
+      "platform": "Microsoft Xbox",
+      "year": 2003,
+      "cover": "assets/covers/microsoft-xbox-motogp-2.jpg",
+      "description": "MotoGP returns with challenging tracks, different gameplay modes, and online play. In MotoGP 2, you'll race against the top 20 riders in the world at speeds of 180mph around turns and corners with your knee inches from the ground. It's up to you to find the perfect combination of rider and bike to suit your style. Races take place on 16 tracks in all weather conditions. Challenge yourself to master these obstacles in all six single-player game modes and in online multiplayer matches for up to 16 players.",
+      "genres": [
+        "Racing",
+        "Simulator",
+        "Sport"
+      ],
+      "developer": "Climax Brighton",
+      "publisher": "THQ",
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": null,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 5933,
+      "wikidataId": null
+    },
+    {
       "id": "snes-super-famicom-nba-jam",
       "title": "NBA Jam",
       "platform": "SNES/Super Famicom",
@@ -4000,6 +4102,32 @@
       "boxartRatio": 1.369
     },
     {
+      "id": "3do-space-hulk-vengeance-of-the-blood-angels",
+      "title": "Space Hulk: Vengeance of the Blood Angels",
+      "platform": "3DO",
+      "year": 1995,
+      "cover": "assets/covers/3do-space-hulk-vengeance-of-the-blood-angels.jpg",
+      "description": "Space Hulk: Vengeance of the Blood Angels is a mix of a First-Person-Shooter and a tactical fighting game. It is placed in the Warhammer 40k background of the Games Workshop table top games. It is the successor of the PC game Space Hulk from 1993 and it tells of the fight between the imperial Terminator Chapters and the Tyranid Gene Stealers. You control up to ten Terminators. You give them orders in a tactical screen and/or take over one of them and then move in a 3D environment and fight the Gene Stealers just as in a First- Person-Shooter.",
+      "genres": [
+        "Real Time Strategy (RTS)",
+        "Strategy",
+        "Tactical"
+      ],
+      "developer": "Key Game",
+      "publisher": "Electronic Arts",
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": null,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 4330,
+      "wikidataId": null
+    },
+    {
       "id": "nintendo-gamecube-sphinx-and-the-cursed-mummy",
       "title": "Sphinx and the Cursed Mummy",
       "platform": "Nintendo GameCube",
@@ -4818,6 +4946,31 @@
       "wikidataId": null
     },
     {
+      "id": "microsoft-xbox-tetris-worlds",
+      "title": "Tetris Worlds",
+      "platform": "Microsoft Xbox",
+      "year": 2001,
+      "cover": "assets/covers/microsoft-xbox-tetris-worlds.jpg",
+      "description": "For over a decade, the Tetris series has made an appearance on every game system. Tetris Worlds continues that streak, bringing their distinct brand of simple, yet addictive gameplay to the current generation of systems. Small shapes called Tetraminoes fall from the top of the screen to the bottom and you must rotate them and fit them together to complete lines. The game features six different variations of the classic Tetris, multiplayer mode for up to four players, and six different worlds. Sound easy? Once you start, you can't stop.",
+      "genres": [
+        "Puzzle",
+        "Strategy"
+      ],
+      "developer": "Radical Entertainment, Blue Planet Software, 3d6 Games",
+      "publisher": "THQ",
+      "region": null,
+      "release": null,
+      "condition": "CIB",
+      "copies": 1,
+      "metacritic": 53,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 4200,
+      "wikidataId": null
+    },
+    {
       "id": "nintendo-wii-the-amazing-race",
       "title": "The Amazing Race",
       "platform": "Nintendo Wii",
@@ -5268,6 +5421,31 @@
       "igdbId": 2699,
       "boxart": "assets/boxart/nintendo-gamecube-tony-hawk-s-underground-2.jpg",
       "boxartRatio": 0.705
+    },
+    {
+      "id": "microsoft-xbox-trivial-pursuit-unhinged",
+      "title": "Trivial Pursuit: Unhinged",
+      "platform": "Microsoft Xbox",
+      "year": 2004,
+      "cover": "assets/covers/microsoft-xbox-trivial-pursuit-unhinged.jpg",
+      "description": "A popular trivia game is about to become a wild free-for-all. With incredible new game features, this all-new version of the Trivial Pursuit game rewards the clever, the speedy, and the sneaky, while still highlighting everybody's trivia talents. Trivia fans can bet against others, steal wedges and even crush rivals' game pieces (along with their hopes of winning). Add in some impressive Hollywood types hosting each category, and loads of multimedia clips, and you've got a Trivial Pursuit party where everybody is in on the action.",
+      "genres": [
+        "Strategy",
+        "Quiz/Trivia"
+      ],
+      "developer": "Artech Studios",
+      "publisher": "Atari, Inc.",
+      "region": null,
+      "release": null,
+      "condition": "Boxed, no manual",
+      "copies": 1,
+      "metacritic": null,
+      "notes": null,
+      "added": "2026-12-07",
+      "boxart": null,
+      "boxartRatio": null,
+      "igdbId": 6216,
+      "wikidataId": null
     },
     {
       "id": "nintendo-64-turok-rage-wars",
